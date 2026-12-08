@@ -23,7 +23,6 @@
         motion: "Reducir movimiento",
         motionVideo: "Reducir movimiento y pausar el video de fondo",
         motionOff: "Movimiento reducido (haga clic para permitirlo)",
-        lang: "English", langShort: "EN", langLabel: "View this page in English",
       }
     : {
         light: "Light mode", dark: "Dark mode",
@@ -31,7 +30,6 @@
         motion: "Reduce motion",
         motionVideo: "Reduce motion and pause background video",
         motionOff: "Motion reduced (click to allow)",
-        lang: "Español", langShort: "ES", langLabel: "Ver esta página en español",
       };
 
   function store(key, value) {
@@ -75,30 +73,12 @@
     motion.title = reduced ? T.motionOff : T.motion;
   }
 
-  // Link to the same page in the other language (from the hreflang
-  // alternates in <head>), or to that language's home page.
-  function languageHref() {
-    var other = isSpanish ? "en" : "es";
-    var alt = document.querySelector('link[rel="alternate"][hreflang="' + other + '"]');
-    if (alt) {
-      try {
-        var u = new URL(alt.href);
-        return u.pathname + u.hash;
-      } catch (e) {}
-    }
-    return isSpanish ? "/" : "/es/";
-  }
-
   function buildPrefs() {
     var collapse = document.querySelector(".navbar .navbar-collapse");
     if (!collapse) return;
     var wrap = document.createElement("div");
     wrap.className = "site-prefs";
     wrap.innerHTML =
-      '<a class="pref-btn pref-lang" href="' + languageHref() + '" hreflang="' + (isSpanish ? "en" : "es") +
-      '" lang="' + (isSpanish ? "en" : "es") + '" aria-label="' + T.langLabel + '">' +
-      '<span class="pref-short" aria-hidden="true">' + T.langShort + "</span>" +
-      '<span class="pref-label">' + T.lang + "</span></a>" +
       '<button type="button" class="pref-btn" data-pref="theme"></button>' +
       '<button type="button" class="pref-btn" data-pref="motion"></button>';
     collapse.appendChild(wrap);
@@ -528,11 +508,79 @@
     check();
   }
 
+  /* ---------- Reviews (homepage) ---------- */
+
+  // Shows one review at a time and cross-fades to the next every 8s.
+  // Pauses while hovered or focused, and when motion is reduced.
+  function setupReviews() {
+    var box = document.querySelector("[data-review-rotator]");
+    var dots = document.querySelector("[data-review-dots]");
+    if (!box || !dots) return;
+    var slides = box.querySelectorAll("[data-review]");
+    if (slides.length < 2) return;
+    var current = 0;
+    var timer = null;
+    var held = false;
+
+    slides.forEach(function (slide, i) {
+      slide.setAttribute("role", "group");
+      slide.setAttribute("aria-roledescription", "slide");
+      slide.setAttribute("aria-label", i + 1 + " of " + slides.length);
+      var dot = document.createElement("button");
+      dot.type = "button";
+      dot.setAttribute("aria-label", "Show review " + (i + 1));
+      dot.addEventListener("click", function () {
+        show(i);
+        restart();
+      });
+      dots.appendChild(dot);
+    });
+
+    function show(i) {
+      slides[current].classList.remove("is-active");
+      slides[current].setAttribute("aria-hidden", "true");
+      current = i;
+      slides[current].classList.add("is-active");
+      slides[current].removeAttribute("aria-hidden");
+      dots.querySelectorAll("button").forEach(function (d, j) {
+        d.setAttribute("aria-current", j === current ? "true" : "false");
+      });
+    }
+
+    function restart() {
+      clearInterval(timer);
+      timer = null;
+      if (held || isReduced()) return;
+      timer = setInterval(function () {
+        show((current + 1) % slides.length);
+      }, 8000);
+    }
+
+    [box, dots].forEach(function (el) {
+      el.addEventListener("mouseenter", function () { held = true; restart(); });
+      el.addEventListener("mouseleave", function () { held = false; restart(); });
+      el.addEventListener("focusin", function () { held = true; restart(); });
+      el.addEventListener("focusout", function () { held = false; restart(); });
+    });
+
+    slides.forEach(function (s, j) {
+      if (j !== current) s.setAttribute("aria-hidden", "true");
+    });
+    show(0);
+    restart();
+    // Re-check when the visitor toggles the motion preference.
+    new MutationObserver(restart).observe(root, {
+      attributes: true,
+      attributeFilter: ["data-motion"],
+    });
+  }
+
   /* ---------- Init ---------- */
 
   buildPrefs();
   setupIntake();
   setupTools();
+  setupReviews();
   setupQuickExit();
   setupMenuClose();
   buildCallBar();

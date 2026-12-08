@@ -444,8 +444,8 @@ main:focus {
 }
 #logo,
 .navbar-brand img {
-  width: 05vw;
-  min-width: 48px;
+  width: 3.75vw;
+  min-width: 40px;
 }
 .navbar-brand img {
   transition: transform 0.5s var(--ease-out), filter 0.5s ease;
@@ -725,9 +725,9 @@ h2 {
 
 #abt-img-cont {
   color: var(--nl);
-  background: url(../images/opt/Sarr-crop.webp);
+  background: url(../images/opt/scales.webp);
   background-size: cover;
-  background-position: center top;
+  background-position: center;
   width: min(550px, 100%);
   height: auto;
   aspect-ratio: 1 / 1;
@@ -1304,7 +1304,7 @@ footer img {
 @media (max-width: 850px) {
   #logo,
   .navbar-brand img {
-    width: 13vw;
+    width: 10vw;
   }
   #hero .row {
     transform: translateY(-100px);
@@ -2115,4 +2115,95 @@ footer img {
   font-size: 13px;
   letter-spacing: 0.14em;
   text-transform: uppercase;
+}
+
+/* REVIEWS: one quote at a time, cross-fading */
+#reviews {
+  background-color: var(--c-bg-alt);
+}
+.review-rotator {
+  position: relative;
+  max-width: 860px;
+  margin: 0 auto;
+  display: grid;
+}
+.review-slide {
+  grid-area: 1 / 1;
+  margin: 0;
+  text-align: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: opacity 1.2s ease, visibility 0s linear 1.2s;
+}
+.review-slide.is-active {
+  opacity: 1;
+  visibility: visible;
+  transition: opacity 1.2s ease, visibility 0s;
+}
+.review-slide blockquote {
+  margin: 0;
+  font-family: var(--font-title);
+  font-size: 26px;
+  line-height: 1.5;
+  color: var(--c-heading);
+}
+.review-slide figcaption {
+  margin-top: 20px;
+  font-size: 15px;
+  letter-spacing: 0.15em;
+  text-transform: uppercase;
+  color: var(--c-body);
+}
+.review-dots {
+  display: flex;
+  justify-content: center;
+  gap: 4px;
+  margin-top: 32px;
+}
+.review-dots button {
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+.review-dots button::before {
+  content: "";
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  border: 1px solid var(--c-heading);
+  transition: background-color 0.3s ease;
+}
+.review-dots button[aria-current="true"]::before {
+  background-color: var(--c-heading);
+}
+@media (max-width: 767px) {
+  .review-slide blockquote {
+    font-size: 20px;
+  }
+}
+:root[data-motion="reduce"] .review-slide {
+  transition: none;
+}
+
+/* Team card without a photo yet */
+.team-placeholder {
+  aspect-ratio: 2 / 3;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background-color: var(--g5);
+}
+.team-placeholder img {
+  width: 35%;
+  height: auto;
+}
+.profile-portrait .team-placeholder {
+  border: 15px solid var(--c-surface);
+  outline: 1px solid var(--c-rule);
 }
