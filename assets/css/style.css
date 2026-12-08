@@ -1560,47 +1560,13 @@ footer img {
 .careers-copy p {
   font-size: 20px;
 }
-#careers-values {
-  background-color: var(--c-bg-alt);
-  border-top: 1px solid var(--c-hairline);
-  border-bottom: 1px solid var(--c-hairline);
-}
-.value-col {
-  padding: 8px 40px;
-}
-.value-col + .value-col {
-  border-left: 1px solid var(--c-hairline-soft);
-}
-.value-col h3 {
-  font-family: var(--font-title);
-  font-size: 30px;
-  padding-bottom: 18px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--c-rule);
-}
-.value-col p {
-  font-size: 18px;
-  color: var(--c-body);
-}
-@media (max-width: 991px) {
-  .value-col {
-    padding: 32px 12px;
-  }
-  .value-col + .value-col {
-    border-left: none;
-    border-top: 1px solid var(--c-hairline-soft);
-  }
-}
-#careers-apply,
 #team-cta {
   background-color: var(--c-bg);
 }
-#careers-apply h2,
 #team-cta h2 {
   font-family: var(--font-title);
   font-size: 44px;
 }
-#careers-apply p,
 #team-cta p {
   font-size: 20px;
   max-width: 620px;
@@ -2202,6 +2168,11 @@ footer img {
 .team-placeholder img {
   width: 35%;
   height: auto;
+}
+.profile-portrait .team-placeholder img {
+  width: 35%;
+  aspect-ratio: auto;
+  object-fit: contain;
 }
 .profile-portrait .team-placeholder {
   border: 15px solid var(--c-surface);
